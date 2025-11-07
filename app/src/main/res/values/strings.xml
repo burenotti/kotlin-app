@@ -1,0 +1,43 @@
+<resources>
+    <string name="app_name">Tweets</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Tweets</string>
+    <string name="login_handle_label">Handle</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_button">Login</string>
+    <string name="login_register_prompt">Don\'t have an account? Register</string>
+
+    <!-- Register Screen -->
+    <string name="register_title">Create Account</string>
+    <string name="register_email_label">Email</string>
+    <string name="register_handle_label">Handle</string>
+    <string name="register_password_label">Password</string>
+    <string name="register_button">Register</string>
+    <string name="register_login_prompt">Already have an account? Login</string>
+
+    <!-- Feed Screen -->
+    <string name="feed_title">Tweets</string>
+    <string name="feed_search_placeholder">Search users</string>
+    <string name="feed_search_description">Search</string>
+    <string name="feed_clear_description">Clear</string>
+    <string name="feed_recent_searches">Recent searches</string>
+    <string name="feed_clear_all">Clear all</string>
+    <string name="feed_create_tweet">Create tweet</string>
+
+    <!-- Profile Screen -->
+    <string name="profile_followers">Followers</string>
+    <string name="profile_following">Following</string>
+    <string name="profile_tweets">Tweets</string>
+    <string name="profile_back">Back</string>
+    <string name="profile_registered">Registered: %1$s</string>
+    <string name="profile_follow">Follow</string>
+    <string name="profile_unfollow">Unfollow</string>
+
+    <!-- Create Tweet Screen -->
+    <string name="create_tweet_title">Create Tweet</string>
+    <string name="create_tweet_back">Back</string>
+    <string name="create_tweet_post">Post</string>
+    <string name="create_tweet_placeholder">What\'s happening?</string>
+    <string name="create_tweet_character_count">%1$d / %2$d</string>
+</resources>
