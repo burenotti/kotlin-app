@@ -1,6 +1,5 @@
 package ru.mirea.tweets.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,11 +10,15 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import ru.mirea.tweets.R
+import ru.mirea.tweets.model.SearchState
 import ru.mirea.tweets.model.Tweet
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -23,15 +26,17 @@ import ru.mirea.tweets.model.Tweet
 fun FeedScreen(
     tweets: List<Tweet>,
     searchHistory: List<String>,
-    searchResults: List<String>,
+    searchState: SearchState,
     onSearchQueryChange: (String) -> Unit,
     onUserClick: (String) -> Unit,
     onSearchHistoryItemClick: (String) -> Unit,
     onClearSearchHistory: () -> Unit,
+    onRetrySearch: () -> Unit,
     onCreateTweetClick: () -> Unit
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var isSearchActive by remember { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var isSearchActive by rememberSaveable { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     Scaffold(
         floatingActionButton = {
@@ -83,6 +88,8 @@ fun FeedScreen(
                         modifier = Modifier.clickable {
                             searchQuery = ""
                             onSearchQueryChange("")
+                            isSearchActive = false
+                            focusManager.clearFocus()
                         }
                     )
                 }
@@ -123,15 +130,83 @@ fun FeedScreen(
                     }
                 }
             } else {
-                LazyColumn {
-                    items(searchResults) { user ->
-                        ListItem(
-                            headlineContent = { Text("@$user") },
-                            modifier = Modifier.clickable {
-                                isSearchActive = false
-                                onUserClick(user)
+                when (searchState) {
+                    is SearchState.Idle -> {
+                        // Ничего не показываем
+                    }
+                    is SearchState.Loading -> {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    is SearchState.Success -> {
+                        LazyColumn {
+                            items(searchState.results) { user ->
+                                ListItem(
+                                    headlineContent = { Text("@$user") },
+                                    modifier = Modifier.clickable {
+                                        isSearchActive = false
+                                        onUserClick(user)
+                                    }
+                                )
                             }
-                        )
+                        }
+                    }
+                    is SearchState.Empty -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(dimensionResource(R.dimen.padding_large)),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.feed_no_results),
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+                            Text(
+                                text = stringResource(R.string.feed_no_results_message),
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    is SearchState.Error -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(dimensionResource(R.dimen.padding_large)),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.feed_error),
+                                style = MaterialTheme.typography.titleLarge,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+                            Text(
+                                text = stringResource(R.string.feed_error_message),
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+                            Button(
+                                onClick = {
+                                    onRetrySearch()
+                                }
+                            ) {
+                                Text(stringResource(R.string.feed_retry_button))
+                            }
+                        }
                     }
                 }
             }
@@ -170,7 +245,7 @@ fun TweetItem(
             modifier = Modifier
                 .clickable(onClick = onAuthorClick)
                 .padding(bottom = dimensionResource(R.dimen.padding_extra_small))
-        )
+    )
         Text(
             text = tweet.text,
             style = MaterialTheme.typography.bodyLarge,

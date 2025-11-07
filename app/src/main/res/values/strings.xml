@@ -24,6 +24,11 @@
     <string name="feed_recent_searches">Недавние поиски</string>
     <string name="feed_clear_all">Очистить всё</string>
     <string name="feed_create_tweet">Создать твит</string>
+    <string name="feed_no_results">Ничего не найдено</string>
+    <string name="feed_no_results_message">Попробуйте изменить поисковый запрос</string>
+    <string name="feed_error">Ошибка при поиске</string>
+    <string name="feed_error_message">Не удалось выполнить поиск. Проверьте подключение к интернету</string>
+    <string name="feed_retry_button">Обновить</string>
 
     <!-- Profile Screen -->
     <string name="profile_followers">Подписчики</string>

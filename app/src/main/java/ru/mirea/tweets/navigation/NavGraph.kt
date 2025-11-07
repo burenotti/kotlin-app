@@ -1,11 +1,18 @@
 package ru.mirea.tweets.navigation
 
+import android.util.Log
 import androidx.compose.runtime.*
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import ru.mirea.tweets.api.RetrofitInstance
+import ru.mirea.tweets.api.UserListResponse
+import ru.mirea.tweets.model.SearchState
 import ru.mirea.tweets.model.Tweet
 import ru.mirea.tweets.model.User
 import ru.mirea.tweets.ui.screens.*
@@ -41,8 +48,9 @@ fun NavGraph(
     }
 
     var searchHistory by remember { mutableStateOf(listOf<String>()) }
-    var searchResults by remember { mutableStateOf(listOf<String>()) }
+    var searchState by remember { mutableStateOf<SearchState>(SearchState.Idle) }
     var followingMap by remember { mutableStateOf(mapOf<String, Boolean>()) }
+    var lastSearchQuery by remember { mutableStateOf("") }
 
     NavHost(
         navController = navController,
@@ -75,16 +83,47 @@ fun NavGraph(
         }
 
         composable(Screen.Feed.route) {
+            fun performSearch(query: String) {
+                lastSearchQuery = query
+                if (query.isEmpty()) {
+                    searchState = SearchState.Idle
+                } else {
+                    searchState = SearchState.Loading
+                    // Выполняем поиск через API
+                    RetrofitInstance.apiService.searchUsers(query)
+                        .enqueue(object : Callback<UserListResponse> {
+                            override fun onResponse(
+                                call: Call<UserListResponse>,
+                                response: Response<UserListResponse>
+                            ) {
+                                if (response.isSuccessful) {
+                                    val users = response.body()?.users ?: emptyList()
+                                    searchState = if (users.isEmpty()) {
+                                        SearchState.Empty
+                                    } else {
+                                        SearchState.Success(users.map { it.handle })
+                                    }
+                                    Log.d("SEARCH_API", "Found ${users.size} users")
+                                } else {
+                                    Log.e("SEARCH_API", "Error: ${response.code()}")
+                                    searchState = SearchState.Error
+                                }
+                            }
+
+                            override fun onFailure(call: Call<UserListResponse>, t: Throwable) {
+                                Log.e("SEARCH_API", "Failed to search users", t)
+                                searchState = SearchState.Error
+                            }
+                        })
+                }
+            }
+
             FeedScreen(
                 tweets = mockTweets,
                 searchHistory = searchHistory,
-                searchResults = searchResults,
+                searchState = searchState,
                 onSearchQueryChange = { query ->
-                    searchResults = if (query.isEmpty()) {
-                        emptyList()
-                    } else {
-                        mockUsers.filter { it.contains(query, ignoreCase = true) }
-                    }
+                    performSearch(query)
                 },
                 onUserClick = { userHandle ->
                     if (searchHistory.isEmpty() || searchHistory.first() != userHandle) {
@@ -100,6 +139,9 @@ fun NavGraph(
                 },
                 onClearSearchHistory = {
                     searchHistory = emptyList()
+                },
+                onRetrySearch = {
+                    performSearch(lastSearchQuery)
                 },
                 onCreateTweetClick = {
                     navController.navigate(Screen.CreateTweet.route)
