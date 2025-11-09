@@ -5,8 +5,8 @@ import androidx.compose.ui.graphics.Color
 // Light theme colors
 val PrimaryLight = Color(0xFF1DA1F2)
 val SecondaryLight = Color(0xFF14171A)
-val BackgroundLight = Color(0xFFFFFFFF)
-val SurfaceLight = Color(0xFFF5F8FA)
+val BackgroundLight = Color(0xFFF5F8FA)
+val SurfaceLight = Color(0xFFFFFFFF)
 val OnPrimaryLight = Color(0xFFFFFFFF)
 val OnBackgroundLight = Color(0xFF14171A)
 val OnSurfaceLight = Color(0xFF14171A)
@@ -19,3 +19,7 @@ val SurfaceDark = Color(0xFF192734)
 val OnPrimaryDark = Color(0xFFFFFFFF)
 val OnBackgroundDark = Color(0xFFFFFFFF)
 val OnSurfaceDark = Color(0xFFFFFFFF)
+
+// Switch colors
+val SwitchThumbUnchecked = Color(0xFFFFFFFF)
+val SwitchTrackUnchecked = Color(0xFFD3D3D3)

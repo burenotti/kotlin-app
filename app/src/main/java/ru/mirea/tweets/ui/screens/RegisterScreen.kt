@@ -12,12 +12,17 @@ import ru.mirea.tweets.R
 
 @Composable
 fun RegisterScreen(
+    email: String,
+    handle: String,
+    password: String,
+    onEmailChange: (String) -> Unit,
+    onHandleChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
     onRegisterClick: () -> Unit,
-    onBackToLoginClick: () -> Unit
+    onBackToLoginClick: () -> Unit,
+    isLoading: Boolean,
+    errorMessage: String?
 ) {
-    var email by remember { mutableStateOf("") }
-    var handle by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -35,42 +40,64 @@ fun RegisterScreen(
 
         OutlinedTextField(
             value = email,
-            onValueChange = { email = it },
+            onValueChange = onEmailChange,
             label = { Text(stringResource(R.string.register_email_label)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = dimensionResource(R.dimen.padding_medium)),
-            singleLine = true
+            singleLine = true,
+            enabled = !isLoading
         )
 
         OutlinedTextField(
             value = handle,
-            onValueChange = { handle = it },
+            onValueChange = onHandleChange,
             label = { Text(stringResource(R.string.register_handle_label)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = dimensionResource(R.dimen.padding_medium)),
-            singleLine = true
+            singleLine = true,
+            enabled = !isLoading
         )
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = onPasswordChange,
             label = { Text(stringResource(R.string.register_password_label)) },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = dimensionResource(R.dimen.padding_large)),
+                .padding(bottom = dimensionResource(R.dimen.padding_small)),
             visualTransformation = PasswordVisualTransformation(),
-            singleLine = true
+            singleLine = true,
+            enabled = !isLoading
         )
+
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_medium))
+            )
+        } else {
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+        }
 
         Button(
             onClick = onRegisterClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimensionResource(R.dimen.button_height))
+                .height(dimensionResource(R.dimen.button_height)),
+            enabled = !isLoading && email.isNotBlank() && handle.isNotBlank() && password.isNotBlank()
         ) {
-            Text(stringResource(R.string.register_button))
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(dimensionResource(R.dimen.padding_large)),
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text(stringResource(R.string.register_button))
+            }
         }
 
         TextButton(

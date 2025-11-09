@@ -40,3 +40,61 @@ data class ErrorResponse(
     @SerializedName("message")
     val message: String?
 )
+
+// Auth Models
+data class LoginRequest(
+    @SerializedName("handle")
+    val handle: String,
+    @SerializedName("password")
+    val password: String
+)
+
+data class LoginResponse(
+    @SerializedName("token")
+    val token: String
+)
+
+data class RegisterRequest(
+    @SerializedName("handle")
+    val handle: String,
+    @SerializedName("email")
+    val email: String,
+    @SerializedName("password")
+    val password: String
+)
+
+data class UserInfoResponse(
+    @SerializedName("id")
+    val id: Int,
+    @SerializedName("handle")
+    val handle: String,
+    @SerializedName("email")
+    val email: String,
+    @SerializedName("createdAt")
+    val createdAt: String
+)
+
+data class UserProfileResponse(
+    @SerializedName("handle")
+    val handle: String,
+    @SerializedName("createdAt")
+    val createdAt: String,
+    @SerializedName("isSubscribed")
+    val isSubscribed: Boolean
+)
+
+data class SubscriptionRequest(
+    @SerializedName("handle")
+    val handle: String
+)
+
+data class SubscriptionResponse(
+    @SerializedName("subscriberId")
+    val subscriberId: Int,
+    @SerializedName("subscribedToId")
+    val subscribedToId: Int,
+    @SerializedName("subscribedToHandle")
+    val subscribedToHandle: String,
+    @SerializedName("createdAt")
+    val createdAt: String
+)

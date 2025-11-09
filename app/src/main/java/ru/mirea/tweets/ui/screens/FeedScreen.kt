@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -27,12 +28,16 @@ fun FeedScreen(
     tweets: List<Tweet>,
     searchHistory: List<String>,
     searchState: SearchState,
+    isFeedLoading: Boolean = false,
+    feedError: String? = null,
     onSearchQueryChange: (String) -> Unit,
     onUserClick: (String) -> Unit,
     onSearchHistoryItemClick: (String) -> Unit,
     onClearSearchHistory: () -> Unit,
     onRetrySearch: () -> Unit,
-    onCreateTweetClick: () -> Unit
+    onRetryFeed: () -> Unit = {},
+    onCreateTweetClick: () -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
@@ -50,7 +55,7 @@ fun FeedScreen(
                     tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
-        }
+    }
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -59,6 +64,15 @@ fun FeedScreen(
         ) {
         TopAppBar(
             title = { Text(stringResource(R.string.feed_title)) },
+            actions = {
+                IconButton(onClick = onSettingsClick) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = stringResource(R.string.settings_title),
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
+            },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = MaterialTheme.colorScheme.primary,
                 titleContentColor = MaterialTheme.colorScheme.onPrimary
@@ -212,18 +226,81 @@ fun FeedScreen(
             }
         }
 
-        LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(vertical = dimensionResource(R.dimen.padding_small))
-            ) {
-                items(tweets) { tweet ->
-                    TweetItem(
-                        tweet = tweet,
-                        onAuthorClick = { onUserClick(tweet.authorHandle) }
-                    )
-                    HorizontalDivider()
+        when {
+            isFeedLoading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
                 }
             }
+            feedError != null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(dimensionResource(R.dimen.padding_large)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.feed_error),
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+                    Text(
+                        text = feedError,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+                    Button(
+                        onClick = { onRetryFeed() }
+                    ) {
+                        Text(stringResource(R.string.feed_retry_button))
+                    }
+                }
+            }
+            tweets.isEmpty() -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(dimensionResource(R.dimen.padding_large)),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = stringResource(R.string.feed_no_results),
+                        style = MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+                    Text(
+                        text = stringResource(R.string.feed_no_results_message),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = dimensionResource(R.dimen.padding_small))
+                ) {
+                    items(tweets) { tweet ->
+                        TweetItem(
+                            tweet = tweet,
+                            onAuthorClick = { onUserClick(tweet.authorHandle) }
+                        )
+                        HorizontalDivider()
+                    }
+                }
+            }
+        }
         }
     }
 }

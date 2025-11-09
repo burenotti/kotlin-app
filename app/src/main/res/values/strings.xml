@@ -1,12 +1,14 @@
 <resources>
-    <string name="app_name">Твиты</string>
+    <string name="app_name">Трещим</string>
 
     <!-- Login Screen -->
-    <string name="login_title">Твиты</string>
+    <string name="login_title">Треск</string>
     <string name="login_handle_label">Имя пользователя</string>
     <string name="login_password_label">Пароль</string>
     <string name="login_button">Войти</string>
     <string name="login_register_prompt">Нет аккаунта? Зарегистрироваться</string>
+    <string name="login_error_invalid">Неверный логин или пароль</string>
+    <string name="login_error_connection">Ошибка соединения</string>
 
     <!-- Register Screen -->
     <string name="register_title">Создать аккаунт</string>
@@ -15,9 +17,11 @@
     <string name="register_password_label">Пароль</string>
     <string name="register_button">Зарегистрироваться</string>
     <string name="register_login_prompt">Уже есть аккаунт? Войти</string>
+    <string name="register_error_failed">Ошибка регистрации</string>
+    <string name="register_error_connection">Ошибка соединения</string>
 
     <!-- Feed Screen -->
-    <string name="feed_title">Твиты</string>
+    <string name="feed_title">Трещат</string>
     <string name="feed_search_placeholder">Искать пользователей</string>
     <string name="feed_search_description">Поиск</string>
     <string name="feed_clear_description">Очистить</string>
@@ -33,7 +37,7 @@
     <!-- Profile Screen -->
     <string name="profile_followers">Подписчики</string>
     <string name="profile_following">Подписки</string>
-    <string name="profile_tweets">Твиты</string>
+    <string name="profile_tweets">Натрещал</string>
     <string name="profile_back">Назад</string>
     <string name="profile_registered">Зарегистрирован: %1$s</string>
     <string name="profile_follow">Подписаться</string>
@@ -45,4 +49,17 @@
     <string name="create_tweet_post">Опубликовать</string>
     <string name="create_tweet_placeholder">Что происходит?</string>
     <string name="create_tweet_character_count">%1$d / %2$d</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_back">Назад</string>
+    <string name="settings_profile_section">Профиль</string>
+    <string name="settings_email">Email</string>
+    <string name="settings_handle">Имя пользователя</string>
+    <string name="settings_appearance_section">Внешний вид</string>
+    <string name="settings_dark_theme">Темная тема</string>
+    <string name="settings_actions_section">Действия</string>
+    <string name="settings_logout">Выйти из аккаунта</string>
+    <string name="settings_loading">Загрузка профиля…</string>
+    <string name="settings_error">Ошибка загрузки профиля</string>
 </resources>

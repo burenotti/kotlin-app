@@ -12,11 +12,15 @@ import ru.mirea.tweets.R
 
 @Composable
 fun LoginScreen(
+    handle: String,
+    password: String,
+    onHandleChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
     onLoginClick: () -> Unit,
-    onRegisterClick: () -> Unit
+    onRegisterClick: () -> Unit,
+    isLoading: Boolean,
+    errorMessage: String?
 ) {
-    var handle by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
 
     Column(
         modifier = Modifier
@@ -34,32 +38,53 @@ fun LoginScreen(
 
         OutlinedTextField(
             value = handle,
-            onValueChange = { handle = it },
+            onValueChange = onHandleChange,
             label = { Text(stringResource(R.string.login_handle_label)) },
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = dimensionResource(R.dimen.padding_medium)),
-            singleLine = true
+            singleLine = true,
+            enabled = !isLoading
         )
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = onPasswordChange,
             label = { Text(stringResource(R.string.login_password_label)) },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = dimensionResource(R.dimen.padding_large)),
+                .padding(bottom = dimensionResource(R.dimen.padding_small)),
             visualTransformation = PasswordVisualTransformation(),
-            singleLine = true
+            singleLine = true,
+            enabled = !isLoading
         )
+
+        if (errorMessage != null) {
+            Text(
+                text = errorMessage,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_medium))
+            )
+        } else {
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
+        }
 
         Button(
             onClick = onLoginClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(dimensionResource(R.dimen.button_height))
+                .height(dimensionResource(R.dimen.button_height)),
+            enabled = !isLoading && handle.isNotBlank() && password.isNotBlank()
         ) {
-            Text(stringResource(R.string.login_button))
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(dimensionResource(R.dimen.padding_large)),
+                    color = MaterialTheme.colorScheme.onPrimary
+                )
+            } else {
+                Text(stringResource(R.string.login_button))
+            }
         }
 
         TextButton(
